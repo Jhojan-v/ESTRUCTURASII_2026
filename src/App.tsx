@@ -1,59 +1,81 @@
-import { useEffect, useState } from 'react'
-import type { Contact } from "./types";
-import Loader from "./componentes/carga";
-import ContactForm from "./componentes/formularioContacto";
-import ContactList from "./componentes/listaContacto";
+import React, { useState } from "react";
 
 function App() {
-  const [contacts, setContacts] = useState<Contact[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
 
-  // Simulación de carga inicial
-  useEffect(() => {
-    setTimeout(() => {
-      setContacts([
-        { id: 1, name: "Sarai", phone: "3001234567" },
-        { id: 2, name: "Carlos", phone: "3019876543" },
-      ]);
+  // pila de libros (stack)
+  const [books, setBooks] = useState([
+    { name: "Book 1", isbn: "111", author: "Author 1", editorial: "Ed 1" },
+    { name: "Book 2", isbn: "222", author: "Author 2", editorial: "Ed 2" }
+  ]);
 
-      setLoading(false);
-    }, 2000);
-  }, []);
+  const [name, setName] = useState("");
+  const [isbn, setIsbn] = useState("");
+  const [author, setAuthor] = useState("");
+  const [editorial, setEditorial] = useState("");
 
-  const addContact = (name: string, phone: string) => {
-    const newContact: Contact = {
-      id: Date.now(),
-      name,
-      phone,
+  function addBook() {
+
+    const newBook = {
+      name: name,
+      isbn: isbn,
+      author: author,
+      editorial: editorial
     };
 
-    setContacts((prev) => [...prev, newContact]);
-  };
+    const temp = [...books];
+    temp.push(newBook); // push = stack
 
-  const deleteContact = (id: number) => {
-    setContacts((prev) =>
-      prev.filter((contact) => contact.id !== id)
-    );
-  };
+    setBooks(temp);
+
+    setName("");
+    setIsbn("");
+    setAuthor("");
+    setEditorial("");
+  }
 
   return (
     <div>
-      <h1>Gestor de Contactos</h1>
 
-      {loading ? (
-        <Loader />
-      ) : (
-        <>
-          <ContactForm addContact={addContact} />
-          <ContactList
-            contacts={contacts}
-            deleteContact={deleteContact}
-          />
-        </>
-      )}
+      <h1>Books Stack</h1>
+
+      <h3>Add book</h3>
+
+      <input
+        placeholder="Name"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+      />
+
+      <input
+        placeholder="ISBN"
+        value={isbn}
+        onChange={(e) => setIsbn(e.target.value)}
+      />
+
+      <input
+        placeholder="Author"
+        value={author}
+        onChange={(e) => setAuthor(e.target.value)}
+      />
+
+      <input
+        placeholder="Editorial"
+        value={editorial}
+        onChange={(e) => setEditorial(e.target.value)}
+      />
+
+      <button onClick={addBook}>Add</button>
+
+      <h3>Stack</h3>
+
+      {books.map((b, i) => (
+        <div key={i}>
+          {b.name} - {b.isbn} - {b.author} - {b.editorial}
+        </div>
+      ))}
+
     </div>
   );
 }
 
-
-export default App
+export default App;
